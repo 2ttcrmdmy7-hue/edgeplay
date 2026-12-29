@@ -154,6 +154,68 @@ async function render() {
 
 render();
 
+<script>
+let sport = "NBA";
+let currentStat = "pts";
 
+function filterSport(s, button) {
+  sport = s;
+  document.querySelectorAll(".filters button").forEach(b => b.classList.remove("active"));
+  button.classList.add("active");
+  render();
+}
+
+function changeStat(stat, button) {
+  currentStat = stat;
+  document.querySelectorAll(".filters button").forEach(b => b.classList.remove("active"));
+  button.classList.add("active");
+  render();
+}
+
+async function render() {
+  const container = document.getElementById("players");
+  const search = document.getElementById("search").value.toLowerCase();
+
+  if (sport !== "NBA") {
+    container.innerHTML = "<p class='muted'>More sports coming soon</p>";
+    return;
+  }
+
+  container.innerHTML = "<p class='muted'>Loading NBA stats...</p>";
+
+  try {
+    const response = await fetch("/api/players?stat=" + currentStat);
+    if (!response.ok) throw new Error("API request failed");
+
+    const result = await response.json();
+    const leaders = result.data.leaders || [];
+
+    const filtered = leaders.filter(p =>
+      p.player.name.toLowerCase().includes(search)
+    );
+
+    container.innerHTML = filtered.map(p => `
+      <div class="pick">
+        <div class="tag">NBA · RANK #${p.rank}</div>
+        <h3>${p.player.name}</h3>
+        <div class="muted">${p.team.abbreviation}</div>
+        <div class="line">
+          <span>${currentStat.toUpperCase()} average</span>
+          <span class="green">${p.value}</span>
+        </div>
+        <p class="muted" style="margin-top:12px">
+          ${p.games_played} games played
+        </p>
+      </div>
+    `).join("") || "<p class='muted'>No players found</p>";
+
+  } catch (error) {
+    container.innerHTML = "<p class='muted'>Stats unavailable. Try again later.</p>";
+  }
+}
+
+document.getElementById("search").addEventListener("input", render);
+render();
+</script>
 </body>
 </html>
