@@ -73,6 +73,11 @@ footer{padding:35px;text-align:center;color:#666;font-size:12px}
 <button onclick="filterSport('SOCCER',this)">SOCCER</button>
 </div>
 <input id="search" placeholder="Search players..." oninput="render()">
+<div class="filters" style="margin:15px 0">
+  <button class="active" onclick="changeStat('pts',this)">Points</button>
+  <button onclick="changeStat('reb',this)">Rebounds</button>
+  <button onclick="changeStat('ast',this)">Assists</button>
+</div>
 <div class="picks" id="players"></div>
 </section>
 
@@ -88,44 +93,67 @@ footer{padding:35px;text-align:center;color:#666;font-size:12px}
 
 <footer>EDGEPLAY © 2026 · DEMO VERSION · NOT BETTING ADVICE</footer>
 
-<script>
-const data={
-NBA:[
-{name:"Jayson Tatum",team:"Boston Celtics",market:"Points",line:"Sample line: 25.5"},
-{name:"Stephen Curry",team:"Golden State Warriors",market:"Points",line:"Sample line: 24.5"},
-{name:"Nikola Jokic",team:"Denver Nuggets",market:"Rebounds",line:"Sample line: 11.5"}
-],
-NFL:[
-{name:"Patrick Mahomes",team:"Kansas City Chiefs",market:"Passing yards",line:"Sample line: 275.5"},
-{name:"Josh Allen",team:"Buffalo Bills",market:"Passing yards",line:"Sample line: 250.5"},
-{name:"Derrick Henry",team:"Baltimore Ravens",market:"Rushing yards",line:"Sample line: 75.5"}
-],
-SOCCER:[
-{name:"Erling Haaland",team:"Manchester City",market:"Shots",line:"Sample market"},
-{name:"Bukayo Saka",team:"Arsenal",market:"Shots",line:"Sample market"},
-{name:"Mohamed Salah",team:"Player profile",market:"Goals",line:"Sample market"}
-]
-};
-let sport="NBA";
-function filterSport(s,b){
-sport=s;
-document.querySelectorAll(".filters button").forEach(x=>x.classList.remove("active"));
-b.classList.add("active");
-render();
+let sport = "NBA";
+let currentStat = "pts";
+
+function filterSport(s, button) {
+  sport = s;
+  document.querySelectorAll(".filters button").forEach(b => b.classList.remove("active"));
+  button.classList.add("active");
+  render();
 }
-function render(){
-let q=document.getElementById("search").value.toLowerCase();
-let players=data[sport].filter(p=>p.name.toLowerCase().includes(q));
-document.getElementById("players").innerHTML=players.map(p=>`
-<div class="pick">
-<div class="tag">${sport}</div>
-<h3>${p.name}</h3>
-<div class="muted">${p.team}</div>
-<div class="line"><span>${p.market}</span><span class="green">${p.line}</span></div>
-<p class="muted" style="margin-top:12px">Example data only. No live projection.</p>
-</div>`).join("")||'<p class="muted">No players found</p>';
+
+function changeStat(stat, button) {
+  currentStat = stat;
+  document.querySelectorAll(".filters button").forEach(b => b.classList.remove("active"));
+  button.classList.add("active");
+  render();
 }
+
+async function render() {
+  const container = document.getElementById("players");
+  const search = document.getElementById("search").value.toLowerCase();
+
+  if (sport !== "NBA") {
+    container.innerHTML = "<p class='muted'>More sports coming soon</p>";
+    return;
+  }
+
+  container.innerHTML = "<p class='muted'>Loading NBA stats...</p>";
+
+  try {
+    const response = await fetch(`/api/players?stat=${currentStat}`);
+    if (!response.ok) throw new Error("API request failed");
+
+    const result = await response.json();
+    const leaders = result.data.leaders || [];
+
+    const filtered = leaders.filter(p =>
+      p.player.name.toLowerCase().includes(search)
+    );
+
+    container.innerHTML = filtered.map(p => `
+      <div class="pick">
+        <div class="tag">NBA · RANK #${p.rank}</div>
+        <h3>${p.player.name}</h3>
+        <div class="muted">${p.team.abbreviation}</div>
+        <div class="line">
+          <span>${currentStat.toUpperCase()} average</span>
+          <span class="green">${p.value}</span>
+        </div>
+        <p class="muted" style="margin-top:12px">
+          ${p.games_played} games played
+        </p>
+      </div>
+    `).join("") || "<p class='muted'>No players found</p>";
+
+  } catch (error) {
+    container.innerHTML = "<p class='muted'>Stats unavailable. Try again later.</p>";
+  }
+}
+
 render();
-</script>
+
+
 </body>
 </html>
