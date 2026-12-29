@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EDGEPLAY | Find The Edge</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080b09;color:#f4f7f4;font-family:Arial,sans-serif}
+header{padding:22px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #202820}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px}
+.logo span{color:#9cff38}
+nav a{color:#aaa;text-decoration:none;margin-left:20px;font-size:13px}
+main{max-width:1100px;margin:auto;padding:35px 20px}
+.hero{padding:35px 0}
+.tag{color:#9cff38;font-size:12px;font-weight:bold;letter-spacing:3px}
+h1{font-size:clamp(38px,7vw,65px);margin:16px 0}
+h1 span{color:#9cff38}
+.hero p{color:#999;line-height:1.6}
+.actions{display:flex;gap:12px;margin-top:25px;flex-wrap:wrap}
+button{background:#9cff38;color:#080b09;border:0;padding:13px 19px;border-radius:6px;font-weight:bold;cursor:pointer}
+button.secondary{background:#171e18;color:white;border:1px solid #303a30}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:25px 0}
+.stat,.panel,.pick{background:#111712;border:1px solid #263127;border-radius:10px;padding:19px}
+.stat small,.muted{color:#858e85;font-size:12px}
+.stat strong{display:block;font-size:25px;margin-top:9px}
+h2{font-size:21px;margin:30px 0 15px}
+.filters{display:flex;gap:9px;flex-wrap:wrap}
+.filters button{background:#171e18;color:#aaa;border:1px solid #303a30}
+.filters button.active{background:#9cff38;color:#080b09}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
+.pick{margin-top:5px}
+.pick h3{margin:12px 0 5px}
+.pick .line{display:flex;justify-content:space-between;margin-top:17px;padding-top:13px;border-top:1px solid #263127;font-size:13px}
+.green{color:#9cff38}
+footer{padding:35px;text-align:center;color:#666;font-size:12px}
+#search{background:#111712;border:1px solid #303a30;padding:13px;color:white;border-radius:6px;width:100%;margin:18px 0}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">EDGE<span>PLAY</span></div>
+<nav>
+<a href="#home">Home</a>
+<a href="#projections">Projections</a>
+<a href="#about">About</a>
+</nav>
+</header>
+
+<main id="home">
+<section class="hero">
+<div class="tag">SPORTS ANALYTICS REDEFINED</div>
+<h1>FIND THE EDGE.<br><span>MAKE THE PLAY.</span></h1>
+<p>Player statistics, performance analysis and smarter sports insights. All in one place.</p>
+<div class="actions">
+<button onclick="document.getElementById('projections').scrollIntoView()">Explore projections</button>
+<button class="secondary" onclick="document.getElementById('about').scrollIntoView()">Learn more</button>
+</div>
+</section>
+
+<section class="stats">
+<div class="stat"><small>SPORTS COVERED</small><strong>03</strong></div>
+<div class="stat"><small>PLAYER PROFILES</small><strong>Coming soon</strong></div>
+<div class="stat"><small>LIVE DATA</small><strong>Coming soon</strong></div>
+</section>
+
+<section id="projections">
+<h2>Player analysis</h2>
+<div class="filters">
+<button class="active" onclick="filterSport('NBA',this)">NBA</button>
+<button onclick="filterSport('NFL',this)">NFL</button>
+<button onclick="filterSport('SOCCER',this)">SOCCER</button>
+</div>
+<input id="search" placeholder="Search players..." oninput="render()">
+<div class="picks" id="players"></div>
+</section>
+
+<section id="about">
+<h2>Built to find the edge</h2>
+<div class="panel">
+<p class="muted">EDGEPLAY brings player performance, statistics and analytical tools together to help sports fans understand the numbers behind the game.</p>
+<br>
+<p class="green"><b>FIND THE EDGE. MAKE THE PLAY.</b></p>
+</div>
+</section>
+</main>
+
+<footer>EDGEPLAY © 2026 · DEMO VERSION · NOT BETTING ADVICE</footer>
+
+<script>
+const data={
+NBA:[
+{name:"Jayson Tatum",team:"Boston Celtics",market:"Points",line:"Sample line: 25.5"},
+{name:"Stephen Curry",team:"Golden State Warriors",market:"Points",line:"Sample line: 24.5"},
+{name:"Nikola Jokic",team:"Denver Nuggets",market:"Rebounds",line:"Sample line: 11.5"}
+],
+NFL:[
+{name:"Patrick Mahomes",team:"Kansas City Chiefs",market:"Passing yards",line:"Sample line: 275.5"},
+{name:"Josh Allen",team:"Buffalo Bills",market:"Passing yards",line:"Sample line: 250.5"},
+{name:"Derrick Henry",team:"Baltimore Ravens",market:"Rushing yards",line:"Sample line: 75.5"}
+],
+SOCCER:[
+{name:"Erling Haaland",team:"Manchester City",market:"Shots",line:"Sample market"},
+{name:"Bukayo Saka",team:"Arsenal",market:"Shots",line:"Sample market"},
+{name:"Mohamed Salah",team:"Player profile",market:"Goals",line:"Sample market"}
+]
+};
+let sport="NBA";
+function filterSport(s,b){
+sport=s;
+document.querySelectorAll(".filters button").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");
+render();
+}
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+let players=data[sport].filter(p=>p.name.toLowerCase().includes(q));
+document.getElementById("players").innerHTML=players.map(p=>`
+<div class="pick">
+<div class="tag">${sport}</div>
+<h3>${p.name}</h3>
+<div class="muted">${p.team}</div>
+<div class="line"><span>${p.market}</span><span class="green">${p.line}</span></div>
+<p class="muted" style="margin-top:12px">Example data only. No live projection.</p>
+</div>`).join("")||'<p class="muted">No players found</p>';
+}
+render();
+</script>
+</body>
+</html>
