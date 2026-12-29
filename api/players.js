@@ -1,16 +1,21 @@
+
 export default async function handler(req, res) {
-  const key = process.env.NBA_API_KEY;
+  const key = process.env.BBSD_API_KEY;
 
   if (!key) {
-    return res.status(500).json({ error: "API key missing" });
+    return res.status(500).json({ error: "Missing NBA API key" });
   }
+
+  const allowed = ["pts", "reb", "ast"];
+  const requested = req.query?.stat || "pts";
+  const stat = allowed.includes(requested) ? requested : "pts";
 
   try {
     const response = await fetch(
-      "https://v1.basketball.api-sports.io/players?league=standard&season=2024",
+      `https://api.bigballsdata.com/v1/nba/leaders?stat=${stat}&limit=25`,
       {
         headers: {
-          "x-apisports-key": key
+          Authorization: `Bearer ${key}`
         }
       }
     );
@@ -18,6 +23,6 @@ export default async function handler(req, res) {
     const data = await response.json();
     return res.status(response.status).json(data);
   } catch (error) {
-    return res.status(500).json({ error: "Could not fetch players" });
+    return res.status(500).json({ error: "NBA data unavailable" });
   }
 }
