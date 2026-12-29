@@ -7,7 +7,7 @@ export default async function handler(req, res) {
 
   try {
     const response = await fetch(
-      "https://v1.basketball.api-sports.io/players?league=standard&season=2025",
+      "https://v1.basketball.api-sports.io/players?league=standard&season=2024",
       {
         headers: {
           "x-apisports-key": key
